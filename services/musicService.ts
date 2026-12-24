@@ -1,11 +1,4 @@
-
 import { Track } from '../types';
-
-const CLIENT_ID = '74e5525bd66c4aaaade1d837cbf9a506';
-const CLIENT_SECRET = '543d00ac777942e89c52847fd1910676';
-
-let accessToken: string | null = null;
-let tokenExpiry: number = 0;
 
 // High-quality, reliable audio fallbacks for a varied "Travel Radio" experience
 const FALLBACK_TRACKS: Track[] = [
@@ -23,80 +16,41 @@ const FALLBACK_TRACKS: Track[] = [
   { id: 'f12', name: 'Ipanema Sun', artist: 'Bossa Nova', albumArt: 'https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?q=80&w=2076', previewUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-17.mp3', uri: 'spotify:track:f12' },
 ];
 
-export const getSpotifyToken = async () => {
-  if (accessToken && Date.now() < tokenExpiry) return accessToken;
-  try {
-    const response = await fetch('https://accounts.spotify.com/api/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Authorization': 'Basic ' + btoa(CLIENT_ID + ':' + CLIENT_SECRET) },
-      body: 'grant_type=client_credentials'
-    });
-    const data = await response.json();
-    if (!data.access_token) throw new Error("Token error");
-    accessToken = data.access_token;
-    tokenExpiry = Date.now() + (data.expires_in * 1000);
-    return accessToken;
-  } catch (error) {
-    return null;
-  }
+// Apple's public search needs no key, so nothing secret has to ship to the browser.
+const search = async (term: string, limit: number): Promise<Track[]> => {
+  const params = new URLSearchParams({ term, media: 'music', entity: 'song', limit: String(limit) });
+  const response = await fetch(`https://itunes.apple.com/search?${params}`);
+  if (!response.ok) throw new Error(`Music search failed: ${response.status}`);
+  const { results } = await response.json();
+  return results
+    .filter((item: any) => item.previewUrl)
+    .map((item: any) => ({
+      id: String(item.trackId),
+      name: item.trackName,
+      artist: item.artistName,
+      albumArt: (item.artworkUrl100 ?? '').replace('100x100', '600x600'),
+      previewUrl: item.previewUrl,
+      uri: item.trackViewUrl,
+    }));
 };
 
 export const searchTracks = async (query: string): Promise<Track[]> => {
-  const token = await getSpotifyToken();
-  if (!token) {
-    const matches = FALLBACK_TRACKS.filter(t => 
-      t.name.toLowerCase().includes(query.toLowerCase()) || 
-      t.artist.toLowerCase().includes(query.toLowerCase())
-    );
-    return matches.length > 0 ? matches : FALLBACK_TRACKS;
-  }
-
   try {
-    const response = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(query)}&type=track&limit=25`, {
-      headers: { 'Authorization': `Bearer ${token}` }
-    });
-    const data = await response.json();
-    const results = data.tracks.items
-      .filter((item: any) => !!item.preview_url)
-      .map((item: any) => ({
-        id: item.id,
-        name: item.name,
-        artist: item.artists[0].name,
-        albumArt: item.album.images[0]?.url || '',
-        previewUrl: item.preview_url,
-        uri: item.uri
-      }));
-    
+    const results = await search(query, 25);
     if (results.length > 0) return results;
-    return FALLBACK_TRACKS;
-  } catch (error) {
-    return FALLBACK_TRACKS;
+  } catch {
+    // Offline or rate-limited: use the built-in tracks.
   }
+  const q = query.toLowerCase();
+  const matches = FALLBACK_TRACKS.filter(t => t.name.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q));
+  return matches.length > 0 ? matches : FALLBACK_TRACKS;
 };
 
 export const getRegionalPlaylist = async (genres: string[]): Promise<Track[]> => {
-  const token = await getSpotifyToken();
-  if (!token) return FALLBACK_TRACKS;
-
   try {
-    const query = genres.length > 0 ? genres.slice(0, 3).map(g => `genre:"${g}"`).join(' OR ') : 'world music';
-    const response = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(query)}&type=track&limit=20`, {
-      headers: { 'Authorization': `Bearer ${token}` }
-    });
-    const data = await response.json();
-    const results = data.tracks.items
-      .filter((item: any) => !!item.preview_url)
-      .map((item: any) => ({
-        id: item.id,
-        name: item.name,
-        artist: item.artists[0].name,
-        albumArt: item.album.images[0]?.url || '',
-        previewUrl: item.preview_url,
-        uri: item.uri
-      }));
-
+    const results = await search(genres[0] || 'world music', 20);
     return results.length > 0 ? results : FALLBACK_TRACKS;
-  } catch (error) {
+  } catch {
     return FALLBACK_TRACKS;
   }
 };
