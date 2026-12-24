@@ -3,7 +3,7 @@ import * as React from 'react';
 import { useState, useEffect } from 'react';
 import { useTripStore } from '../store';
 import { Music, Play, Pause, SkipForward, SkipBack, Search, Plus, Trash2, WifiOff, DownloadCloud, CheckCircle, Disc, Sparkles } from './Icons';
-import { searchTracks } from '../services/spotifyService';
+import { searchTracks } from '../services/musicService';
 
 import { saveTile, getTile } from '../services/offlineMapService';
 

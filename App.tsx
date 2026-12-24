@@ -5,7 +5,7 @@ import { useTripStore } from './store';
 import { ViewMode, ItineraryItem } from './types';
 import { searchPlacesWithGemini, suggestCityCenter, getLocalMusicVibes } from './services/geminiService';
 import { getTilesForArea, fetchAndCacheTile, getTile } from './services/offlineMapService';
-import { getRegionalPlaylist } from './services/spotifyService';
+import { getRegionalPlaylist } from './services/musicService';
 import MapComponent from './components/MapComponent';
 import PlaceCard from './components/PlaceCard';
 import PlaceDetailView from './components/PlaceDetailView';
