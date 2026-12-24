@@ -182,7 +182,7 @@ const MapComponent: React.FC<MapProps> = ({
     const allPlaces = [...places, ...itineraryItems];
     const uniquePlaces = Array.from(new Map(allPlaces.map(item => [item.id, item])).values());
 
-    uniquePlaces.forEach((place, index) => {
+    uniquePlaces.forEach((place) => {
       const isSelected = place.id === selectedPlaceId;
       const itineraryIndex = itineraryItems.findIndex(i => i.id === place.id);
       const isItinerary = itineraryIndex !== -1;

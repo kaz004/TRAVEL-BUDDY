@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useState, useRef } from 'react';
 import { Place, JournalEntry } from '../types';
-import { X, Camera, ImageIcon, Star, Trash2 } from './Icons';
+import { X, Camera, Star, Trash2 } from './Icons';
 
 interface JournalEntryModalProps {
   place: Place;

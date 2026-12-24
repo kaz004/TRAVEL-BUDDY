@@ -2,10 +2,10 @@
 import * as React from 'react';
 import { useState, useEffect, useRef } from 'react';
 import { useTripStore } from './store';
-import { Place, ViewMode, ItineraryItem, Track } from './types';
+import { ViewMode, ItineraryItem } from './types';
 import { searchPlacesWithGemini, suggestCityCenter, getLocalMusicVibes } from './services/geminiService';
 import { getTilesForArea, fetchAndCacheTile, getTile } from './services/offlineMapService';
-import { getRegionalPlaylist } from './services/spotifyService';
+import { getRegionalPlaylist } from './services/musicService';
 import MapComponent from './components/MapComponent';
 import PlaceCard from './components/PlaceCard';
 import PlaceDetailView from './components/PlaceDetailView';
@@ -14,12 +14,12 @@ import JournalEntryModal from './components/JournalEntryModal';
 import MusicPlayer from './components/MusicPlayer';
 import { 
   Search, MapPin, Calendar, Menu, Plus, X, 
-  Bookmark, MapIcon, Sparkles, MessageCircle, Send,
-  DownloadCloud, BookOpen, Edit2, Trash2, Globe,
+  Bookmark, Sparkles, MessageCircle, Send,
+  DownloadCloud, Globe,
   Utensils, ShoppingBag, TreePine, Camera, Coffee, 
-  Layers, Volume2, Mic, User, UserPlus, CheckCircle, 
-  Music as MusicIcon, Play, Pause, SkipForward, Disc, WifiOff,
-  ChevronRight, RefreshCw
+  Layers, Mic, User, UserPlus, CheckCircle, 
+  Music as MusicIcon, Play, Pause, SkipForward,
+  RefreshCw
 } from './components/Icons';
 import { GoogleGenAI, LiveServerMessage, Modality, Blob } from "@google/genai";
 
@@ -95,7 +95,7 @@ function App() {
     currentCity, center, searchResults, itinerary, bookmarks, isLoading, error, settings, mapDownloadProgress,
     setCity, setSearchResults, addToItinerary, removeFromItinerary, updateItineraryItem, 
     toggleBookmark, setLoading, setError, setOffline, setMapDownloadProgress,
-    updateJournalEntry, setMapStyle, addDay, removeDay, setTravelMode, setTeamSize,
+    updateJournalEntry, setMapStyle, addDay, setTravelMode, setTeamSize,
     currentTrack, isPlaying, playlist, regionalTracks, playTrack, setPlaying, setRegionalTracks, resetTrip
   } = useTripStore();
 
@@ -605,7 +605,7 @@ function App() {
                    <form onSubmit={handleChatSubmit} className="relative flex gap-2">
                      <input type="text" placeholder="Ask your local buddy..." className="flex-1 pl-5 pr-12 py-4 bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-2xl focus:ring-2 focus:ring-emerald-500 dark:text-white outline-none shadow-lg transition-all" value={chatInput} onChange={(e) => setChatInput(e.target.value)} />
                      <div className="absolute right-2 top-2 flex gap-1">
-                        <button type="button" onClick={toggleMic} className={`p-2.5 rounded-xl transition-all ${isMicOn ? 'text-red-500 bg-red-50' : 'text-slate-400'}`}><Mic size={22} /></button>
+                        <button type="button" onClick={toggleMic} className={`p-2.5 rounded-xl transition-all ${isMicOn ? 'text-red-500 bg-red-50' : 'text-slate-400'}`} title={isLiveConnected ? 'Voice chat connected' : 'Connect voice chat'} aria-label={isLiveConnected ? 'Voice chat connected' : 'Connect voice chat'}><Mic size={22} /></button>
                         <button type="submit" className="p-2.5 bg-emerald-600 text-white rounded-xl shadow-md hover:bg-emerald-700 transition-colors"><Send size={22} /></button>
                      </div>
                    </form>
@@ -701,7 +701,7 @@ function App() {
                   <BudgetOverview itinerary={itinerary} />
                   
                   {itinerary.find(d => d.id === activeDayId)?.items.map(item => (
-                    <PlaceCard key={item.id} place={item} compact isItineraryMode onRemove={(id) => removeFromItinerary(activeDayId, id)} onUpdateCost={(id, cost) => updateItineraryItem(activeDayId, id, { cost })} onUpdateTime={(id, upd) => updateItineraryItem(activeDayId, id, upd)} />
+                    <PlaceCard key={item.id} place={item} compact isItineraryMode onRemove={(id) => removeFromItinerary(activeDayId, id)} onUpdateCost={(id, cost) => updateItineraryItem(activeDayId, id, { cost })} onUpdateTime={(id, upd) => updateItineraryItem(activeDayId, id, upd)} onOpenJournal={() => { setJournalTargetPlace(item); setJournalModalOpen(true); }} />
                   ))}
                   {itinerary.find(d => d.id === activeDayId)?.items.length === 0 && <p className="text-center text-slate-400 italic py-12 bg-white/50 rounded-2xl border-2 border-dashed">No plans for this day yet.</p>}
                 </div>

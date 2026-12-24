@@ -2,8 +2,7 @@
 import * as React from 'react';
 import { useState } from 'react';
 import { Place, ItineraryItem } from '../types';
-import { Star, Plus, Trash2, MapPin, GripVertical, Bookmark, CornerDownRight, Wallet, Edit2, Clock } from './Icons';
-import { useTripStore } from '../store';
+import { Star, Plus, Trash2, MapPin, GripVertical, Bookmark, CornerDownRight, Wallet, Edit2, Clock, BookOpen } from './Icons';
 
 interface PlaceCardProps {
   place: Place | ItineraryItem;
@@ -12,6 +11,7 @@ interface PlaceCardProps {
   onBookmark?: (place: Place) => void;
   onUpdateCost?: (id: string, cost: number) => void;
   onUpdateNotes?: (id: string, notes: string) => void;
+  onOpenJournal?: () => void;
   onUpdateTime?: (id: string, updates: { startTime?: string, durationMinutes?: number }) => void;
   isBookmarked?: boolean;
   isItineraryMode?: boolean;
@@ -26,9 +26,8 @@ interface PlaceCardProps {
 const PlaceCard: React.FC<PlaceCardProps> = ({ 
   place, onAdd, onRemove, onBookmark, onUpdateCost, onUpdateNotes, onUpdateTime,
   isBookmarked, isItineraryMode, compact, onClick,
-  draggable, onDragStart, onDragOver, onDrop
+  draggable, onDragStart, onDragOver, onDrop, onOpenJournal
 }) => {
-  const { settings } = useTripStore();
   const seed = place.name.replace(/[^a-zA-Z0-9]/g, '');
   const imageUrl = place.photos?.[0] || `https://picsum.photos/seed/${seed}/400/300`;
   const [showNotes, setShowNotes] = useState(!!(place as ItineraryItem).notes);
@@ -139,6 +138,17 @@ const PlaceCard: React.FC<PlaceCardProps> = ({
                 >
                    <Edit2 size={14} />
                 </button>
+
+                {onOpenJournal && (
+                  <button
+                    onClick={(e) => { e.stopPropagation(); onOpenJournal(); }}
+                    title="Open journal"
+                    aria-label="Open journal"
+                    className="text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 p-1.5 rounded-md transition-colors"
+                  >
+                    <BookOpen size={15} />
+                  </button>
+                )}
 
                 <button 
                    onClick={handleNavigate}

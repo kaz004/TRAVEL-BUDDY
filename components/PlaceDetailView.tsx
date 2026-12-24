@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useState } from 'react';
 import { Place } from '../types';
 import { 
-  X, MapPin, Star, Phone, Globe, Clock, Navigation, 
+  MapPin, Star, Phone, Globe, Clock, Navigation, 
   Plus, Bookmark, Share2, ChevronLeft, ChevronRight 
 } from './Icons';
 
