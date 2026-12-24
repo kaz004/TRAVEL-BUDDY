@@ -1,10 +1,9 @@
-# 🌍 TravelBuddy
+# TravelBuddy
+
+Plan a trip day by day on a map, with an assistant that suggests places and puts them in order.
 
 <div align="center">
-  
-  ### Your AI-powered guide to the world.
-  **Discover, Plan, and Explore.**
-  
+
   [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
   [![Node.js](https://img.shields.io/badge/Node.js-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
   
@@ -12,7 +11,7 @@
 
 ---
 
-## 📸 Screenshot
+## Screenshot
 
 <div align="center">
   <img
@@ -36,7 +35,7 @@
 
 ---
 
-## 🚀 Tech Stack
+## Built with
 
 - **React 18 + TypeScript** with [Vite](https://vite.dev/)
 - **Zustand** for state, **Leaflet** for maps, **lucide-react** for icons
