@@ -1,7 +1,7 @@
 
 import * as React from 'react';
 import { DayPlan } from '../types';
-import { Wallet, User, UserPlus } from './Icons';
+import { Wallet } from './Icons';
 import { useTripStore } from '../store';
 
 interface BudgetOverviewProps {

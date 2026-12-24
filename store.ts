@@ -73,7 +73,7 @@ const INITIAL_USER: UserProfile = {
 
 export const useTripStore = create<GlobalState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       // Initial State
       currentCity: null, 
       center: [20, 0], 

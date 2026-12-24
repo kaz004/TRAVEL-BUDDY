@@ -2,14 +2,14 @@
 import * as React from 'react';
 import { useState, useEffect } from 'react';
 import { useTripStore } from '../store';
-import { Music, Play, Pause, SkipForward, SkipBack, Search, Plus, Trash2, Volume2, WifiOff, DownloadCloud, CheckCircle, Disc, Sparkles, X, ChevronRight } from './Icons';
-import { searchTracks, getRegionalPlaylist } from '../services/spotifyService';
-import { getLocalMusicVibes } from '../services/geminiService';
+import { Music, Play, Pause, SkipForward, SkipBack, Search, Plus, Trash2, WifiOff, DownloadCloud, CheckCircle, Disc, Sparkles } from './Icons';
+import { searchTracks } from '../services/spotifyService';
+
 import { saveTile, getTile } from '../services/offlineMapService';
 
 const MusicPlayer: React.FC = () => {
   const { currentCity, playlist, currentTrack, isPlaying, regionalTracks, 
-          addToPlaylist, removeFromPlaylist, playTrack, setRegionalTracks, setPlaying } = useTripStore();
+          addToPlaylist, removeFromPlaylist, playTrack, setPlaying } = useTripStore();
   
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<any[]>([]);
